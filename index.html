@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>ガラス半球ビューア - 回転地球儀と2CV</title>
+<style>
+  html,body{margin:0;height:100%;background:#fff;font-family:sans-serif;overflow:hidden}
+  #stage{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+  video{display:block}
+  #panel{position:absolute;left:12px;top:12px;background:rgba(255,255,255,.92);
+    border:1px solid #999;border-radius:10px;padding:12px 16px;font-size:14px;line-height:1.9;
+    box-shadow:0 2px 10px rgba(0,0,0,.2);max-width:340px}
+  #panel.hidden{display:none}
+  #panel label{display:block}
+  #panel input[type=range]{width:220px;vertical-align:middle}
+  #calbar{height:8px;background:#333;margin:4px 0}
+  button{font-size:14px;padding:3px 12px;margin-right:6px;cursor:pointer}
+  .note{color:#555;font-size:12px;line-height:1.5}
+</style>
+</head>
+<body>
+<div id="stage"><video id="v" src="globe_a.mp4" autoplay loop muted playsinline></video></div>
+<div id="panel">
+  <b>回転地球儀ビューア</b><br>
+  <button onclick="setType('A')">地球A型</button>
+  <button onclick="setType('F')">地球F型</button>
+  <button onclick="setType('2CV')">2CV E型</button>
+  <button onclick="document.documentElement.requestFullscreen()">全画面</button>
+  <button onclick="hidePanel()">操作盤を隠す</button>
+  <label>地球の直径 <span id="mmval"></span> mm
+    <input id="mm" type="range" min="25" max="100" step="0.5" value="54"></label>
+  <label>画面の校正 <span id="calval"></span> %
+    <input id="cal" type="range" min="50" max="200" step="1" value="100"></label>
+  <div id="calbar"></div>
+  <div class="note">上の黒い棒が定規でちょうど50mmになるよう「画面の校正」を合わせると、
+  地球の直径表示が実寸になります。半球60mmなら地球54mm（9割）が目安。
+  操作盤は画面クリックで再表示。</div>
+</div>
+<script>
+const v=document.getElementById('v'), mm=document.getElementById('mm'),
+      cal=document.getElementById('cal'), panel=document.getElementById('panel');
+mm.value=localStorage.getItem('globe_mm')||54;
+cal.value=localStorage.getItem('globe_cal')||100;
+function apply(){
+  const pxPerMm=96/25.4*(cal.value/100);
+  const d=mm.value*pxPerMm;
+  v.style.width=d+'px'; v.style.height=d+'px';
+  document.getElementById('calbar').style.width=(50*pxPerMm)+'px';
+  document.getElementById('mmval').textContent=mm.value;
+  document.getElementById('calval').textContent=cal.value;
+  localStorage.setItem('globe_mm',mm.value);
+  localStorage.setItem('globe_cal',cal.value);
+}
+function setType(t){
+  v.src=(t==='2CV')?'2cv_e.mp4':(t==='A'?'globe_a.mp4':'globe_f.mp4');
+  document.body.style.background=(t==='F')?'#0a1026':'#fff';
+  v.play();
+}
+function hidePanel(){panel.classList.add('hidden')}
+document.body.addEventListener('click',e=>{
+  if(panel.classList.contains('hidden')) panel.classList.remove('hidden');
+});
+mm.addEventListener('input',apply);
+cal.addEventListener('input',apply);
+apply();
+</script>
+</body>
+</html>
