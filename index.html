@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>ガラス半球ビューア - 回転地球儀と2CV</title>
 <style>
-  html,body{margin:0;height:100%;background:#262626;font-family:sans-serif;overflow:hidden}
+  html,body{margin:0;height:100%;background:#000;font-family:sans-serif;overflow:hidden}
   #stage{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
   video{display:block;border-radius:50%}
   #panel{position:absolute;left:12px;top:12px;background:rgba(255,255,255,.92);
@@ -58,7 +58,7 @@ function setType(t){
 }
 function hidePanel(){panel.classList.add('hidden')}
 function setBg(c){document.body.style.background=c;localStorage.setItem('globe_bg',c)}
-document.body.style.background=localStorage.getItem('globe_bg')||'#262626';
+document.body.style.background=localStorage.getItem('globe_bg')||'#000';
 document.body.addEventListener('click',e=>{
   if(panel.classList.contains('hidden')) panel.classList.remove('hidden');
 });
