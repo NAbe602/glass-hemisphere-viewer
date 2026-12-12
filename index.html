@@ -34,6 +34,11 @@
   <button onclick="setType('A')">地球A型</button>
   <button onclick="setType('F')">地球F型</button>
   <button onclick="setType('2CV')">2CV E型</button>
+  <button onclick="setType('K1')">万華鏡・緻密</button>
+  <button onclick="setType('K2')">万華鏡・AppleII</button>
+  <button onclick="setType('K3')">万華鏡・なめらか</button>
+  <button onclick="setType('PL')">小さな惑星</button>
+  <button onclick="setType('MZ')">迷路の小惑星</button>
   <button onclick="document.documentElement.requestFullscreen()">全画面</button>
   <button onclick="hidePanel()">操作盤を隠す</button><br>
   背景 <button onclick="setBg('#000')">黒</button><button onclick="setBg('#262626')">灰</button><button onclick="setBg('#888')">明灰</button><button onclick="setBg('#fff')">白</button>
@@ -62,7 +67,7 @@ function apply(){
   localStorage.setItem('globe_cal',cal.value);
 }
 function setType(t){
-  v.src=(t==='2CV')?'2cv_e.mp4':(t==='A'?'globe_a.mp4':'globe_f.mp4');
+  v.src={'A':'globe_a.mp4','F':'globe_f.mp4','2CV':'2cv_e.mp4','K1':'kaleido_intricate.mp4','K2':'kaleido_apple2.mp4','K3':'kaleido_smooth.mp4','PL':'little_planet.mp4','MZ':'maze_planet.mp4'}[t];
   v.play();
 }
 function hidePanel(){panel.classList.add('hidden')}
