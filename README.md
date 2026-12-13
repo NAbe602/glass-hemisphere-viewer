@@ -20,3 +20,4 @@ Museと相談しながら作りました。
 
 地球画像: NASA Blue Marble
 - 昼と夜の小惑星: 半分昼・半分夜で自転し、猫は夜に寝てフクロウは夜に起きます
+- 月A型: 回転する月。半回転で裏側が見えます（月画像: NASA Scientific Visualization Studio CGI Moon Kit / LRO LROC）

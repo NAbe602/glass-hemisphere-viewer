@@ -25,6 +25,15 @@
   #calbar{height:8px;background:#333;margin:4px 0}
   button{font-size:14px;padding:3px 12px;margin-right:6px;cursor:pointer}
   .note{color:#555;font-size:12px;line-height:1.5}
+  @media (max-width:600px){
+    #panel{left:8px;right:8px;top:auto;bottom:8px;max-width:none;
+      max-height:40vh;overflow-y:auto;-webkit-overflow-scrolling:touch;
+      padding:10px 12px;font-size:13px;line-height:1.7}
+    #panel input[type=range]{width:160px}
+    button{padding:5px 10px;margin:0 4px 4px 0}
+    #stage{padding-bottom:42vh;box-sizing:border-box}
+    body.panel-hidden #stage{padding-bottom:0}
+  }
 </style>
 </head>
 <body>
@@ -40,6 +49,7 @@
   <button onclick="setType('PL')">小さな惑星</button>
   <button onclick="setType('MZ')">迷路の小惑星</button>
   <button onclick="setType('DN')">昼と夜の小惑星</button>
+  <button onclick="setType('MOON')">月A型</button>
   <button onclick="document.documentElement.requestFullscreen()">全画面</button>
   <button onclick="hidePanel()">操作盤を隠す</button><br>
   背景 <button onclick="setBg('#000')">黒</button><button onclick="setBg('#262626')">灰</button><button onclick="setBg('#888')">明灰</button><button onclick="setBg('#fff')">白</button>
@@ -68,14 +78,17 @@ function apply(){
   localStorage.setItem('globe_cal',cal.value);
 }
 function setType(t){
-  v.src={'A':'globe_a.mp4','F':'globe_f.mp4','2CV':'2cv_e.mp4','K1':'kaleido_intricate.mp4','K2':'kaleido_apple2.mp4','K3':'kaleido_smooth.mp4','PL':'little_planet.mp4','MZ':'maze_planet.mp4','DN':'daynight_planet.mp4'}[t];
+  v.src={'A':'globe_a.mp4','F':'globe_f.mp4','2CV':'2cv_e.mp4','K1':'kaleido_intricate.mp4','K2':'kaleido_apple2.mp4','K3':'kaleido_smooth.mp4','PL':'little_planet.mp4','MZ':'maze_planet.mp4','DN':'daynight_planet.mp4','MOON':'moon_a.mp4'}[t];
   v.play();
 }
-function hidePanel(){panel.classList.add('hidden')}
+function hidePanel(){panel.classList.add('hidden');document.body.classList.add('panel-hidden')}
 function setBg(c){document.body.style.background=c;localStorage.setItem('globe_bg',c)}
 document.body.style.background=localStorage.getItem('globe_bg')||'#000';
 document.body.addEventListener('click',e=>{
-  if(panel.classList.contains('hidden')) panel.classList.remove('hidden');
+  if(panel.contains(e.target)) return;
+  if(panel.classList.contains('hidden')){
+    panel.classList.remove('hidden');document.body.classList.remove('panel-hidden');
+  }
 });
 mm.addEventListener('input',apply);
 cal.addEventListener('input',apply);
