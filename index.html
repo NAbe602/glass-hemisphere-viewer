@@ -16,6 +16,8 @@
   html,body{margin:0;height:100%;background:#000;font-family:sans-serif;overflow:hidden}
   #stage{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
   video{display:block;border-radius:50%}
+  #wrap{position:relative}
+  #orbit{position:absolute;left:0;top:0;pointer-events:none}
   #panel{position:absolute;left:12px;top:12px;background:rgba(255,255,255,.92);
     border:1px solid #999;border-radius:10px;padding:12px 16px;font-size:14px;line-height:1.9;
     box-shadow:0 2px 10px rgba(0,0,0,.2);max-width:340px}
@@ -37,7 +39,7 @@
 </style>
 </head>
 <body>
-<div id="stage"><video id="v" src="globe_a.mp4" autoplay loop muted playsinline></video></div>
+<div id="stage"><div id="wrap"><video id="v" src="globe_a.mp4" autoplay loop muted playsinline></video><canvas id="orbit"></canvas></div></div>
 <div id="panel">
   <b>回転地球儀ビューア</b><br>
   <button onclick="setType('A')">地球A型</button>
@@ -50,7 +52,9 @@
   <button onclick="setType('MZ')">迷路の小惑星</button>
   <button onclick="setType('DN')">昼と夜の小惑星</button>
   <button onclick="setType('MOON')">月A型</button>
-  <button onclick="document.documentElement.requestFullscreen()">全画面</button>
+  <button onclick="setType('SOMB')">ソンブレロ</button>
+  <button onclick="setType('SEAL')">あざらしドーム</button>
+  <button onclick="goFullscreen()">全画面</button>
   <button onclick="hidePanel()">操作盤を隠す</button><br>
   背景 <button onclick="setBg('#000')">黒</button><button onclick="setBg('#262626')">灰</button><button onclick="setBg('#888')">明灰</button><button onclick="setBg('#fff')">白</button>
   <label>地球の直径 <span id="mmval"></span> mm
@@ -58,6 +62,10 @@
   <label>画面の校正 <span id="calval"></span> %
     <input id="cal" type="range" min="50" max="200" step="1" value="100"></label>
   <div id="calbar"></div>
+  <label>回る文字 <input id="orbitText" type="text" maxlength="24" placeholder="例: こんにちは" style="width:150px">
+  <button onclick="toggleOrbit()">表示/消す</button></label>
+  文字の回転方向 <button id="dirFwd" onclick="setDir(1)">時計回り</button><button id="dirRev" onclick="setDir(-1)">反時計回り</button><br>
+  文字の表示 <button onclick="setOrbitMode('scroll')">下部スクロール</button><button onclick="setOrbitMode('circle')">円</button>
   <div class="note">上の黒い棒が定規でちょうど50mmになるよう「画面の校正」を合わせると、
   地球の直径表示が実寸になります。半球60mmなら地球54mm（9割）が目安。
   操作盤は画面クリックで再表示。</div>
@@ -78,10 +86,16 @@ function apply(){
   localStorage.setItem('globe_cal',cal.value);
 }
 function setType(t){
-  v.src={'A':'globe_a.mp4','F':'globe_f.mp4','2CV':'2cv_e.mp4','K1':'kaleido_intricate.mp4','K2':'kaleido_apple2.mp4','K3':'kaleido_smooth.mp4','PL':'little_planet.mp4','MZ':'maze_planet.mp4','DN':'daynight_planet.mp4','MOON':'moon_a.mp4'}[t];
+  v.src={'A':'globe_a.mp4','F':'globe_f.mp4','2CV':'2cv_e.mp4','K1':'kaleido_intricate.mp4','K2':'kaleido_apple2.mp4','K3':'kaleido_smooth.mp4','PL':'little_planet.mp4','MZ':'maze_planet.mp4','DN':'daynight_planet.mp4','MOON':'moon_a.mp4','SOMB':'sombrero.mp4','SEAL':'seal_dome.mp4'}[t];
   v.play();
 }
 function hidePanel(){panel.classList.add('hidden');document.body.classList.add('panel-hidden')}
+function goFullscreen(){
+  // iPhoneのブラウザには全画面APIが無いので、その場合は操作盤を隠すだけにする
+  if(document.documentElement.requestFullscreen){
+    document.documentElement.requestFullscreen().catch(()=>hidePanel());
+  }else{ hidePanel(); }
+}
 function setBg(c){document.body.style.background=c;localStorage.setItem('globe_bg',c)}
 document.body.style.background=localStorage.getItem('globe_bg')||'#000';
 document.body.addEventListener('click',e=>{
@@ -93,6 +107,69 @@ document.body.addEventListener('click',e=>{
 mm.addEventListener('input',apply);
 cal.addEventListener('input',apply);
 apply();
+// 回る文字と文字の回転方向
+let dir=1, orbitMode='scroll', orbitOn=false, orbitAngle=0, lastT=performance.now(), revTimer=null, revTarget=0;
+const oc=document.getElementById('orbit'), octx=oc.getContext('2d');
+function markDir(){
+  document.getElementById('dirFwd').style.fontWeight=dir>0?'bold':'normal';
+  document.getElementById('dirRev').style.fontWeight=dir<0?'bold':'normal';
+}
+function setDir(d){
+  dir=d;
+  document.getElementById('dirFwd').style.fontWeight=dir>0?'bold':'normal';
+  document.getElementById('dirRev').style.fontWeight=dir<0?'bold':'normal';
+  if(revTimer){clearInterval(revTimer);revTimer=null;}
+  v.play();
+}
+function setOrbitMode(m){orbitMode=m; if(!orbitOn) toggleOrbit();}
+function toggleOrbit(){ orbitOn=!orbitOn; if(!orbitOn) octx.clearRect(0,0,oc.width,oc.height); }
+function drawOrbit(now){
+  const dt=(now-lastT)/1000; lastT=now;
+  const d=v.clientWidth;
+  const W=Math.round(d*2);
+  if(d && (oc.width!==W)){ oc.width=W; oc.height=W; oc.style.width=d+'px'; oc.style.height=d+'px'; }
+  if(orbitOn){
+    orbitAngle+=dir*dt*0.9;
+    const text=document.getElementById('orbitText').value||'こんにちは';
+    const chars=[...text], R=oc.width*0.40, cx=oc.width/2, cy=oc.height/2;
+    octx.clearRect(0,0,oc.width,oc.height);
+    octx.font='bold '+(oc.width*0.14)+'px sans-serif';
+    octx.textAlign='center'; octx.textBaseline='middle';
+    if(orbitMode==='scroll'){
+      // 赤道少し下の緯線に沿って球面を回る。裏側は隠れ、端で圧縮される
+      const A=oc.width*0.44, baseY=cy+oc.height*0.15, ry=oc.height*0.11;
+      const step=Math.PI*2/Math.max(chars.length,8);
+      chars.forEach((ch,i)=>{
+        const phi=orbitAngle*1.4+i*step;
+        const depth=Math.cos(phi);
+        if(depth<-0.15) return;
+        const px=cx+A*Math.sin(phi);
+        const py=baseY+ry*depth;
+        const sc=0.72+0.38*depth;
+        octx.save();
+        octx.translate(px,py);
+        octx.rotate(Math.atan2(ry*Math.sin(phi),A*Math.cos(phi))*0.0 + Math.sin(phi)*0.18);
+        octx.scale(Math.max(0.22,depth)*sc,sc);
+        octx.globalAlpha=0.25+0.75*Math.max(0,depth);
+        octx.fillStyle='#ffd94d'; octx.strokeStyle='rgba(0,0,0,.55)'; octx.lineWidth=6;
+        octx.strokeText(ch,0,0); octx.fillText(ch,0,0);
+        octx.restore();
+      });
+    }else{
+    chars.forEach((ch,i)=>{
+      const a=orbitAngle+i/chars.length*Math.PI*2;
+      octx.save();
+      octx.translate(cx+R*Math.cos(a),cy+R*Math.sin(a));
+      octx.rotate(a+Math.PI/2);
+      octx.fillStyle='#ffd94d'; octx.strokeStyle='rgba(0,0,0,.55)'; octx.lineWidth=6;
+      octx.strokeText(ch,0,0); octx.fillText(ch,0,0);
+      octx.restore();
+    });
+    }
+  }
+  requestAnimationFrame(drawOrbit);
+}
+requestAnimationFrame(drawOrbit);
 </script>
 </body>
 </html>
