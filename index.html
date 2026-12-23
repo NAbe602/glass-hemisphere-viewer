@@ -55,6 +55,7 @@
   <button onclick="setType('SOMB')">ソンブレロ</button>
   <button onclick="setType('SEAL')">あざらしドーム</button>
   <button onclick="setType('SNOW')">雪の小惑星</button>
+  <button onclick="setType('XMAS')">クリスマスの小惑星</button>
   <button onclick="goFullscreen()">全画面</button>
   <button onclick="hidePanel()">操作盤を隠す</button><br>
   背景 <button onclick="setBg('#000')">黒</button><button onclick="setBg('#262626')">灰</button><button onclick="setBg('#888')">明灰</button><button onclick="setBg('#fff')">白</button>
@@ -87,7 +88,7 @@ function apply(){
   localStorage.setItem('globe_cal',cal.value);
 }
 function setType(t){
-  v.src={'A':'globe_a.mp4','F':'globe_f.mp4','2CV':'2cv_e.mp4','K1':'kaleido_intricate.mp4','K2':'kaleido_apple2.mp4','K3':'kaleido_smooth.mp4','PL':'little_planet.mp4','MZ':'maze_planet.mp4','DN':'daynight_planet.mp4','MOON':'moon_a.mp4','SOMB':'sombrero.mp4','SEAL':'seal_dome.mp4','SNOW':'snow_planet.mp4'}[t];
+  v.src={'A':'globe_a.mp4','F':'globe_f.mp4','2CV':'2cv_e.mp4','K1':'kaleido_intricate.mp4','K2':'kaleido_apple2.mp4','K3':'kaleido_smooth.mp4','PL':'little_planet.mp4','MZ':'maze_planet.mp4','DN':'daynight_planet.mp4','MOON':'moon_a.mp4','SOMB':'sombrero.mp4','SEAL':'seal_dome.mp4','SNOW':'snow_planet.mp4','XMAS':'christmas_planet.mp4'}[t];
   v.play();
 }
 function hidePanel(){panel.classList.add('hidden');document.body.classList.add('panel-hidden')}
